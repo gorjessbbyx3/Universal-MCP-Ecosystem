@@ -1,0 +1,140 @@
+modules = ["nodejs-20"]
+
+[[ports]]
+localPort = 3000
+externalPort = 3000
+
+[[ports]]
+localPort = 3001
+externalPort = 80
+
+[[ports]]
+localPort = 5000
+externalPort = 5000
+
+[workflows]
+runButton = "Enterprise Build"
+
+[[workflows.workflow]]
+name = "Dev Server"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents/apps/web-frontend && npm run dev"
+
+[[workflows.workflow]]
+name = "Production Build"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents/apps/web-frontend && npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents && npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run test"
+
+[[workflows.workflow]]
+name = "Production Start"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "NODE_ENV=production PORT=5000 npm start"
+
+[[workflows.workflow]]
+name = "Universal MCP Ecosystem"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "chmod +x start-ecosystem.sh"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "./start-ecosystem.sh"
+
+[[workflows.workflow]]
+name = "Enterprise Build"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents && npm install"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents/apps/web-frontend && npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd ../../../agents/services/api-backend && npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd ../worker && npm run build"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"✅ Enterprise build completed successfully\""
+
+[[workflows.workflow]]
+name = "Enterprise Test Suite"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents && npm run test"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd packages/job-queue && npm test"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd ../../services/api-backend && npm test"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"✅ Enterprise test suite completed\""
+
+[[workflows.workflow]]
+name = "Security Scan"
+author = 46719203
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"🔍 Running security analysis...\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd agents && npm audit --audit-level high"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"🔐 Checking for security vulnerabilities...\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "echo \"✅ Security scan completed\""
+
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+run = ["sh", "-c", "npm start"]
